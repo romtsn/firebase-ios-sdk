@@ -218,7 +218,7 @@ func packageDependencies() -> [Package.Dependency] {
     ),
     .package(
       url: "https://github.com/google/GoogleUtilities.git",
-      "8.1.4" ..< "9.0.0"
+      "8.1.5" ..< "9.0.0"
     ),
     .package(
       url: "https://github.com/google/gtm-session-fetcher.git",
@@ -708,6 +708,26 @@ func packageTargets() -> [Target] {
         .swiftLanguageMode(SwiftLanguageMode.v5),
       ]
     ),
+    // Integration tests that run against the Realtime Database emulator. See
+    // FirebaseDatabase/Tests/Integration/Swift/README.md.
+    .testTarget(
+      name: "DatabaseIntegration",
+      dependencies: ["FirebaseDatabase", "DatabaseIntegrationSupport"],
+      path: "FirebaseDatabase/Tests/Integration/Swift",
+      exclude: ["README.md"],
+      swiftSettings: [
+        .swiftLanguageMode(SwiftLanguageMode.v5),
+      ]
+    ),
+    .target(
+      name: "DatabaseIntegrationSupport",
+      dependencies: ["FirebaseDatabaseInternal"],
+      path: "FirebaseDatabase/Tests/Integration/SwiftSupport",
+      publicHeadersPath: "Public",
+      cSettings: [
+        .headerSearchPath("../../../.."),
+      ]
+    ),
     .target(
       name: "FirebaseDatabase",
       dependencies: ["FirebaseDatabaseInternal", "FirebaseSharedSwift"],
@@ -860,6 +880,31 @@ func packageTargets() -> [Target] {
       linkerSettings: [
         .linkedFramework("Security"),
       ]
+    ),
+    .testTarget(
+      name: "InstallationsUnit",
+      dependencies: [
+        "FirebaseInstallations",
+        .product(name: "OCMock", package: "ocmock"),
+      ],
+      path: "FirebaseInstallations/Source/Tests",
+      exclude: [
+        // Requires a GoogleService-Info.plist and network access; run by the CocoaPods
+        // `integration` test spec.
+        "Integration",
+        // Swift tests are in the target `InstallationsSwiftUnit` since mixed language targets
+        // are not supported.
+        "Unit/Swift",
+      ],
+      resources: [.process("Fixture")],
+      cSettings: [
+        .headerSearchPath("../../.."),
+      ]
+    ),
+    .testTarget(
+      name: "InstallationsSwiftUnit",
+      dependencies: ["FirebaseInstallations"],
+      path: "FirebaseInstallations/Source/Tests/Unit/Swift"
     ),
 
     .target(
@@ -1586,10 +1631,8 @@ func firestoreTargets() -> [Target] {
 
           // Exclude alternate implementations for other platforms
           "core/src/remote/connectivity_monitor_noop.cc",
-          "core/src/remote/grpc_root_certificate_finder_generated.cc",
-          "core/src/remote/grpc_root_certificates_generated.cc",
-          "core/src/remote/grpc_tls_credentials_provider_embedded.cc",
           "core/src/remote/grpc_tls_credentials_provider_linux.cc",
+          "core/src/remote/grpc_tls_credentials_provider_windows.cc",
           "core/src/util/filesystem_win.cc",
           "core/src/util/log_stdio.cc",
           "core/src/util/secure_random_openssl.cc",
@@ -1641,7 +1684,10 @@ func firestoreTargets() -> [Target] {
           "Source/",
           "Swift/Source/Resources/",
           "core/",
+          "firestore_collection_group_index_config.tf",
+          "firestore_composite_index_config.tf",
           "fuzzing/",
+          "main.tf",
           "test.sh",
           "Swift/CHANGELOG.md",
           "Swift/Tests/",
@@ -1669,8 +1715,8 @@ func firestoreTargets() -> [Target] {
     } else {
       return .binaryTarget(
         name: "FirebaseFirestoreInternal",
-        url: "https://dl.google.com/firebase/ios/bin/firestore/13.2.0/rc0/FirebaseFirestoreInternal.zip",
-        checksum: "b4ef49a93104f47c8865aa29e095baea73f288a0c4295eb9d52b6a885c269cb6"
+        url: "https://dl.google.com/firebase/ios/bin/firestore/13.3.0/rc0/FirebaseFirestoreInternal.zip",
+        checksum: "f3f840caf1d0493e5be4d1c56571b3ec73f195fd216fb3b73a656c6efba469ae"
       )
     }
   }()
@@ -1796,7 +1842,7 @@ func firebaseAILogicDependencies() -> [Target.Dependency] {
         name: "GeminiLanguageModel",
         dependencies: [
           "GeminiAPIClient",
-          "GeminiAPIDataModels",
+          "_GeminiGenerateContentWire",
         ],
         path: "GeminiLanguageModel/Sources/GeminiLanguageModel",
         swiftSettings: swiftSettings
@@ -1817,7 +1863,7 @@ func firebaseAILogicDependencies() -> [Target.Dependency] {
       .target(
         name: "GeminiAPIClient",
         dependencies: [
-          "GeminiAPIDataModels",
+          "_GeminiGenerateContentWire",
         ],
         path: "GeminiLanguageModel/Sources/GeminiAPIClient",
         swiftSettings: swiftSettings
@@ -1832,8 +1878,8 @@ func firebaseAILogicDependencies() -> [Target.Dependency] {
         swiftSettings: swiftSettings
       ),
       .target(
-        name: "GeminiAPIDataModels",
-        path: "GeminiLanguageModel/Sources/GeminiAPIDataModels",
+        name: "_GeminiGenerateContentWire",
+        path: "GeminiLanguageModel/Sources/_GeminiGenerateContentWire",
         swiftSettings: [
           .enableUpcomingFeature("ExistentialAny"),
           .enableUpcomingFeature("MemberImportVisibility"),

@@ -23,7 +23,7 @@
     import FoundationModels
   #endif
   import GeminiAPIClient
-  import GeminiAPIDataModels
+  import _GeminiGenerateContentWire
   import GeminiTestUtilities
   import Synchronization
   import Testing
@@ -36,13 +36,13 @@
 
   #if FoundationModelsFake
     /// Foundation Models' `Tool`, spelled out to avoid clashing with
-    /// `GeminiAPIDataModels.Tool`.
+    /// `_GeminiGenerateContentWire.Tool`.
     @available(iOS 26.0, macOS 26.0, visionOS 26.0, watchOS 27.0, *)
     @available(tvOS, unavailable)
     typealias FoundationModelsTool = FoundationModelsFake.Tool
   #else
     /// Foundation Models' `Tool`, spelled out to avoid clashing with
-    /// `GeminiAPIDataModels.Tool`.
+    /// `_GeminiGenerateContentWire.Tool`.
     @available(iOS 26.0, macOS 26.0, visionOS 26.0, watchOS 27.0, *)
     @available(tvOS, unavailable)
     typealias FoundationModelsTool = FoundationModels.Tool
@@ -1470,8 +1470,8 @@
 
     /// Mocks a model that responds to each request with a server-sent events payload.
     ///
-    /// - Parameter ssePayloads: The payloads to respond with, in request order. Requests after
-    ///   the last payload receive the last payload.
+    /// - Parameter ssePayloads: The payloads to respond with, in request order. Requests after the
+    ///   last payload receive the last payload.
     /// - Returns: The requests that the mock receives.
     @available(macOS 27.0, iOS 27.0, watchOS 27.0, visionOS 27.0, *)
     private static func mockStreamResponses(_ ssePayloads: [String]) throws -> RecordedRequests {

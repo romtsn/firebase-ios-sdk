@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package import GeminiAPIDataModels
+package import _GeminiGenerateContentWire
 
 #if canImport(Darwin)
   package import Foundation
@@ -204,8 +204,8 @@ package struct GenerateContentStream: AsyncSequence, Sendable {
     )
   }
 
-  /// An asynchronous iterator over Server-Sent Events decoded into
-  /// `GenerateContentResponse` chunks.
+  /// An asynchronous iterator over Server-Sent Events decoded into `GenerateContentResponse`
+  /// chunks.
   package struct AsyncIterator: AsyncIteratorProtocol {
     private var linesIterator: HTTPAsyncLineSequence.AsyncIterator
     private let response: HTTPURLResponse
