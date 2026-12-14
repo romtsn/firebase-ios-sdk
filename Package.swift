@@ -22,7 +22,7 @@
 
 import PackageDescription
 
-let firebaseVersion = "13.3.0"
+let firebaseVersion = "13.4.0"
 
 /// The name of the "Firestore" package trait.
 let firestoreTraitName = "Firestore"
@@ -221,10 +221,6 @@ func packageDependencies() -> [Package.Dependency] {
       "8.1.5" ..< "9.0.0"
     ),
     .package(
-      url: "https://github.com/google/gtm-session-fetcher.git",
-      "4.0.0" ..< "6.0.0"
-    ),
-    .package(
       url: "https://github.com/firebase/nanopb.git",
       "2.30910.1" ..< "2.30911.0"
     ),
@@ -352,6 +348,7 @@ func packageTargets() -> [Target] {
       name: "FirebaseCoreInternalTests",
       dependencies: [
         "FirebaseCoreInternal",
+        "FirebaseWireCompatibilityTestingSupport",
       ],
       path: "FirebaseCore/Internal/Tests"
     ),
@@ -534,9 +531,9 @@ func packageTargets() -> [Target] {
         "FirebaseAuthInternal",
         "FirebaseCore",
         "FirebaseCoreExtension",
+        "FirebaseCoreInternal",
         .product(name: "GULAppDelegateSwizzler", package: "GoogleUtilities"),
         .product(name: "GULEnvironment", package: "GoogleUtilities"),
-        .product(name: "GTMSessionFetcherCore", package: "gtm-session-fetcher"),
       ],
       path: "FirebaseAuth/Sources",
       exclude: [
@@ -581,6 +578,7 @@ func packageTargets() -> [Target] {
       name: "AuthUnit",
       dependencies: [
         "FirebaseAuth",
+        "FirebaseWireCompatibilityTestingSupport",
       ],
       path: "FirebaseAuth/Tests/Unit",
       exclude: [
@@ -758,9 +756,9 @@ func packageTargets() -> [Target] {
         "FirebaseAuthInterop",
         "FirebaseCore",
         "FirebaseCoreExtension",
+        "FirebaseCoreInternal",
         "FirebaseMessagingInterop",
         "FirebaseSharedSwift",
-        .product(name: "GTMSessionFetcherCore", package: "gtm-session-fetcher"),
       ],
       path: "FirebaseFunctions/Sources"
     ),
@@ -769,7 +767,9 @@ func packageTargets() -> [Target] {
       dependencies: ["FirebaseFunctions",
                      "FirebaseAppCheckInterop",
                      "FirebaseAuthInterop",
+                     "FirebaseCoreInternal",
                      "FirebaseMessagingInterop",
+                     "FirebaseWireCompatibilityTestingSupport",
                      "SharedTestUtilities"],
       path: "FirebaseFunctions/Tests/Unit",
       cSettings: [
@@ -808,7 +808,8 @@ func packageTargets() -> [Target] {
     ),
     .testTarget(
       name: "FunctionsCombineUnit",
-      dependencies: ["FirebaseFunctionsCombineSwift",
+      dependencies: ["FirebaseCoreInternal",
+                     "FirebaseFunctionsCombineSwift",
                      "SharedTestUtilities"],
       path: "FirebaseFunctions/Tests/CombineUnit"
     ),
@@ -1215,7 +1216,7 @@ func packageTargets() -> [Target] {
         "FirebaseAuthInterop",
         "FirebaseCore",
         "FirebaseCoreExtension",
-        .product(name: "GTMSessionFetcherCore", package: "gtm-session-fetcher"),
+        "FirebaseCoreInternal",
         .product(name: "GULEnvironment", package: "GoogleUtilities"),
       ],
       path: "FirebaseStorage/Sources",
@@ -1226,6 +1227,7 @@ func packageTargets() -> [Target] {
     .testTarget(
       name: "FirebaseStorageUnit",
       dependencies: ["FirebaseStorage",
+                     "FirebaseWireCompatibilityTestingSupport",
                      "SharedTestUtilities"],
       path: "FirebaseStorage/Tests/Unit",
       cSettings: [
@@ -1422,6 +1424,12 @@ func packageTargets() -> [Target] {
       cSettings: [
         .headerSearchPath("../../.."),
       ]
+    ),
+    // `HTTPWireRecorder` for the SDKs' wire compatibility unit tests. It imports XCTest, so only
+    // test targets can depend on it.
+    .target(
+      name: "FirebaseWireCompatibilityTestingSupport",
+      path: "FirebaseTestingSupport/WireCompatibility/Sources"
     ),
     .testTarget(
       name: "FirebaseFirestoreTests",
